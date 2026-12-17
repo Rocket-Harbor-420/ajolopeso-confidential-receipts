@@ -17,6 +17,7 @@ const guard=async()=>{
   if(!account || accounts[0]?.toLowerCase()!==account.toLowerCase()) throw Error("Conecta de nuevo la cuenta activa.");
 };
 const address=()=>{const a=el("contract").value.trim();if(!isAddress(a)) throw Error("Introduce una dirección de contrato válida.");return a};
+const verifyTarget=async target=>{const code=await publicClient.getBytecode({address:target});if(!code || code.toLowerCase()!==contract.deployedBytecode.toLowerCase()) throw Error("El código del contrato no coincide con esta versión publicada.");return target};
 const amount=v=>{if(!/^[0-9]+$/.test(v)) throw Error("Importe inválido.");const n=BigInt(v);if(n>18446744073709551615n) throw Error("Importe fuera del rango uint64.");return n};
 const run=fn=>async e=>{e?.preventDefault();try{await fn(e)}catch(err){status(err.shortMessage||err.message||"Error de operación")}};
 el("connect").onclick=run(async()=>{
@@ -54,13 +55,13 @@ el("create").onsubmit=run(async e=>{
   status("Factura creada. ID "+(id??"consultar evento")+" · "+receipt.transactionHash);
 });
 el("report").onsubmit=run(async e=>{
-  const f=new FormData(e.currentTarget);await guard();const target=address();
+  const f=new FormData(e.currentTarget);await guard();const target=await verifyTarget(address());
   const {encryptedValues,inputProof}=await sdk.encrypt({values:[{value:amount(f.get("amount")),type:"euint64"}],contractAddress:target,userAddress:account});
   const receipt=await write("submitReport",[BigInt(f.get("id")),encryptedValues[0],inputProof]);
   status("Declaración registrada · "+receipt.transactionHash);
 });
 el("read").onsubmit=run(async e=>{
-  const f=new FormData(e.currentTarget);await guard();const target=address();
+  const f=new FormData(e.currentTarget);await guard();const target=await verifyTarget(address());
   const invoice=await publicClient.readContract({address:target,abi:contract.abi,functionName:"readInvoice",args:[BigInt(f.get("id"))],account});
   if(!invoice[2]){status("Factura sin declaración.");return}
   const result=await sdk.decryption.decryptValues([{encryptedValue:invoice[5],contractAddress:target}]);
