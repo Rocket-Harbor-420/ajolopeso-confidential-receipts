@@ -29,3 +29,5 @@ The local Hardhat tests exercise encrypted equality, participant authorization a
 Encryption uses the Zama relayer and FHEVM access controls. Both designated parties are permitted to decrypt the amounts and comparison. A payer can report an arbitrary amount. A matching result is not evidence of a real transfer. Public RPCs and the relayer are external dependencies. No production deployment, independent audit or financial guarantees are claimed.
 
 Official challenge requirements and deadline are documented at https://www.zama.org/post/zama-developer-program-mainnet-season-6-build-confidential-finance-on-bnb-chain and https://www.hackquest.io/en/hackathons/BNB-Privacy-Hackathon .
+
+Read-only deployment checks and evidence collection are documented in [docs/bsc-evidence.md](docs/bsc-evidence.md).
