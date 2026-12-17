@@ -1,85 +1,31 @@
-# FHEVM Hardhat template
+# Ajolopeso Confidential Receipts
 
-Hardhat 3 template for building confidential smart contracts with [FHEVM](https://docs.zama.org/protocol). Uses Viem,
-`node:test`, Ignition, and [`@fhevm/hardhat-plugin-v3`](https://www.npmjs.com/package/@fhevm/hardhat-plugin-v3).
+Experimental merchant invoice comparison using Zama FHEVM. Created by José Roberto de la Vega Arvizu. The implementation builds on the Zama Hardhat template, whose license is included.
 
-Docs: [FHEVM Hardhat guide](https://docs.zama.org/protocol/solidity-guides/hardhat/overview).
+## What it does
 
-## Requirements
+A merchant encrypts an expected integer amount and designates a payer. The payer submits an encrypted claimed amount once. The contract compares encrypted values and grants decryption access to the two participants. Both can inspect the result using the web application.
 
-- Node.js 22.23.4 or later
+This is an attestation workflow. It does not transfer tokens, verify an external payment, establish settlement, or support funds with value. Addresses, invoice IDs, transaction timing and participation are public. Use test accounts and test BNB only. The user must review and sign each transaction and any decryption permit in their own wallet.
 
-## Install and test
+## Run
 
-```bash
-npm install
-npm run compile
-npm test
-```
+Node.js 22.23.4 or newer and npm are required.
 
-## Local node
+    npm ci
+    npm run compile
+    npm test
+    npm run web:build
+    npm run web:dev
 
-Start the node:
+Connect an injected EVM wallet on BNB Smart Chain Testnet, chain ID 97. Deploy the contract with the web interface using test BNB, or enter the address of a deployment of this exact contract. Create an invoice as merchant, record its ID, then connect the designated payer to submit the report. Reconnect either participant to decrypt the match result. No private keys are entered into the application.
 
-```bash
-npm run chain
-```
+## Deployment status
 
-In a second terminal, deploy `FHECounter`:
+The local Hardhat tests exercise encrypted equality, participant authorization and one-time reporting. The web build bundles the Zama SDK. A public BSC testnet deployment and live encryption/decryption require a funded testnet wallet and user confirmation. These steps are not implied by passing local tests.
 
-```bash
-npm run deploy:localhost
-```
+## Privacy and limitations
 
-## Tasks
+Encryption uses the Zama relayer and FHEVM access controls. Both designated parties are permitted to decrypt the amounts and comparison. A payer can report an arbitrary amount. A matching result is not evidence of a real transfer. Public RPCs and the relayer are external dependencies. No production deployment, independent audit or financial guarantees are claimed.
 
-Replace `<ADDRESS>` with the address printed by `deploy:localhost` (`FHECounterModule#FHECounter - 0x…`).
-
-```bash
-npx hardhat --network localhost counter increment <ADDRESS> 2
-npx hardhat --network localhost counter decrement <ADDRESS> 1
-npx hardhat --network localhost counter decrypt-count <ADDRESS>
-npx hardhat --network localhost accounts
-```
-
-## Deploy to a public network
-
-`FHECounter` inherits `ZamaMultiChainConfig`, so it can be deployed to any
-[supported FHEVM network](https://docs.zama.org/protocol/solidity-guides/confidential-smart-contracts/configure) without
-changing the contract.
-
-Sepolia is pre-configured in `hardhat.config.ts`. Store your credentials in the Hardhat keystore:
-
-```bash
-npx hardhat keystore set SEPOLIA_RPC_URL
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-npx hardhat keystore set ETHERSCAN_API_KEY
-```
-
-Deploy and verify:
-
-```bash
-npm run deploy:sepolia
-npm run verify:sepolia -- <ADDRESS>
-```
-
-To deploy to another supported network, add a network entry to `hardhat.config.ts` and run
-`npx hardhat ignition deploy --network <NETWORK> ignition/modules/FHECounter.ts`.
-
-> The plugin's encryption and decryption work on development networks only: in-process Hardhat, `hardhat node`, and
-> anvil.
-
-## Scripts
-
-| Script                  | Description                        |
-| ----------------------- | ---------------------------------- |
-| `npm run compile`       | Compile contracts                  |
-| `npm test`              | Run tests                          |
-| `npm run test:coverage` | Run tests with coverage            |
-| `npm run lint`          | Run ESLint and Prettier checks     |
-| `npm run build:ts`      | Type-check TypeScript              |
-| `npm run clean`         | Remove build and deployment output |
-
-## License
-
-[BSD-3-Clause-Clear](LICENSE)
+Official challenge requirements and deadline are documented at https://www.zama.org/post/zama-developer-program-mainnet-season-6-build-confidential-finance-on-bnb-chain and https://www.hackquest.io/en/hackathons/BNB-Privacy-Hackathon .

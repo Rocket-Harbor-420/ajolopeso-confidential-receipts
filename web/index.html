@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ajolopeso · Recibos confidenciales</title><link rel="stylesheet" href="./style.css"></head>
+<body><main><p class="eyebrow">AJOLOPESO · LABORATORIO BNB TESTNET</p>
+<h1>Recibos confidenciales</h1><p>Compara el importe de una factura con el importe declarado por su pagador. Los valores se cifran antes de enviarse a la red.</p>
+<aside>Solo testnet. Una coincidencia no prueba una transferencia ni liquida dinero. Las direcciones, identificadores y tiempos son públicos.</aside>
+<section><h2>1. Conectar</h2><button id="connect">Conectar cartera</button><p id="account">Sin conexión</p>
+<label>Contrato en BNB Testnet <input id="contract" placeholder="0x…" autocomplete="off"></label>
+<button id="deploy" disabled>Desplegar contrato de prueba</button><p>El despliegue requiere BNB de prueba y confirmación en tu cartera.</p></section>
+<section><h2>2. Crear factura</h2><form id="create"><label>Dirección del pagador <input name="payer" required placeholder="0x…"></label><label>Importe en unidades enteras <input name="amount" required inputmode="numeric" pattern="[0-9]+"></label><button>Crear factura cifrada</button></form></section>
+<section><h2>3. Declarar y consultar</h2><form id="report"><label>ID de factura <input name="id" required pattern="[0-9]+" inputmode="numeric"></label><label>Importe declarado <input name="amount" required pattern="[0-9]+" inputmode="numeric"></label><button>Enviar declaración cifrada</button></form>
+<form id="read"><label>ID de factura <input name="id" required pattern="[0-9]+" inputmode="numeric"></label><button>Consultar y descifrar resultado</button></form></section>
+<p id="status" role="status" aria-live="polite"></p><footer>Ajolopeso · Proyecto de José Roberto de la Vega Arvizu</footer></main><script type="module" src="./main.js"></script></body></html>
