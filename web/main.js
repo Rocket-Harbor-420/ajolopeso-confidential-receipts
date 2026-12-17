@@ -38,18 +38,20 @@ el("deploy").onclick=run(async()=>{
   if(receipt.status!=="success" || !receipt.contractAddress) throw Error("Falló el despliegue.");
   el("contract").value=receipt.contractAddress;status("Contrato desplegado: "+receipt.contractAddress+" · "+hash);
 });
-async function write(name,args){
-  const hash=await walletClient.writeContract({address:address(),abi:contract.abi,functionName:name,args,account,chain:bscTestnet});
+async function write(target,name,args){
+  await guard();
+  await verifyTarget(target);
+  const hash=await walletClient.writeContract({address:target,abi:contract.abi,functionName:name,args,account,chain:bscTestnet});
   status("Esperando confirmación "+hash);
   const receipt=await publicClient.waitForTransactionReceipt({hash});
   if(receipt.status!=="success") throw Error("Transacción revertida: "+hash);
   return receipt;
 }
 el("create").onsubmit=run(async e=>{
-  const f=new FormData(e.currentTarget);await guard();const payer=f.get("payer").trim(), target=address();
+  const f=new FormData(e.currentTarget);await guard();const payer=f.get("payer").trim(), target=await verifyTarget(address());
   if(!isAddress(payer)) throw Error("Pagador inválido.");
   const {encryptedValues,inputProof}=await sdk.encrypt({values:[{value:amount(f.get("amount")),type:"euint64"}],contractAddress:target,userAddress:account});
-  const receipt=await write("createInvoice",[payer,encryptedValues[0],inputProof]);
+  const receipt=await write(target,"createInvoice",[payer,encryptedValues[0],inputProof]);
   let id;
   for(const log of receipt.logs){if(log.address.toLowerCase()!==target.toLowerCase()) continue;try{const event=decodeEventLog({abi:contract.abi,...log});if(event.eventName==="InvoiceCreated") id=event.args.id.toString()}catch{}}
   status("Factura creada. ID "+(id??"consultar evento")+" · "+receipt.transactionHash);
@@ -57,7 +59,7 @@ el("create").onsubmit=run(async e=>{
 el("report").onsubmit=run(async e=>{
   const f=new FormData(e.currentTarget);await guard();const target=await verifyTarget(address());
   const {encryptedValues,inputProof}=await sdk.encrypt({values:[{value:amount(f.get("amount")),type:"euint64"}],contractAddress:target,userAddress:account});
-  const receipt=await write("submitReport",[BigInt(f.get("id")),encryptedValues[0],inputProof]);
+  const receipt=await write(target,"submitReport",[BigInt(f.get("id")),encryptedValues[0],inputProof]);
   status("Declaración registrada · "+receipt.transactionHash);
 });
 el("read").onsubmit=run(async e=>{
